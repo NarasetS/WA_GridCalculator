@@ -1,0 +1,67 @@
+/* Keep the sidebar toggle and Streamlit controls accessible on small screens. */
+[data-testid="stHeader"] {background: transparent; height: 2.6rem}
+[data-testid="stMainBlockContainer"] {max-width: 1480px; padding: 3.1rem 3.1% 3rem}
+[data-testid="stSidebar"] {border-right: 1px solid #dee6e8}
+[data-testid="stSidebarUserContent"] {padding: 0 1.3rem 2rem}
+[data-testid="stSidebarHeader"] {height: 2.8rem; padding-block: 0}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: .75rem}
+[data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {gap: .7rem; flex-wrap: nowrap}
+[data-testid="stSidebar"] [data-testid="stColumn"] {min-width: 0; flex: 1}
+[data-testid="stSidebar"] label p {font-size: .82rem; color: #465962; font-weight: 500}
+[data-testid="stSidebar"] [data-baseweb="input"],
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background: #f7f9fa; border-color: #dce4e6; border-radius: 8px;
+}
+[data-testid="stSidebar"] input {font-size: .93rem; font-variant-numeric: tabular-nums}
+[data-testid="stSidebar"] [role="radiogroup"] {gap: .65rem; justify-content: space-between}
+[data-testid="stSidebar"] [role="radiogroup"] label {margin: 0}
+[data-testid="stSidebar"] details {border-color: #dce4e6}
+[data-testid="stSidebar"] summary p {font-weight: 600; font-size: .9rem}
+[data-testid="stDownloadButton"] button {font-weight: 600; padding: .58rem 1rem}
+[data-testid="stTabs"] [data-baseweb="tab-list"] {gap: 1.55rem}
+[data-testid="stTabs"] [data-baseweb="tab"] p {font-size: .95rem; font-weight: 600}
+[data-testid="stTabs"] [data-baseweb="tab-panel"] {padding-top: 1.3rem}
+.st-key-chart, .st-key-breakdown {
+    background: white; border-radius: 14px; border: 1px solid #dfe7e8; padding: 1.2rem;
+}
+.brand {display:flex; gap: .65rem; align-items:center; font-size: 1.22rem; letter-spacing:-.6px; font-weight:750; margin-bottom: .65rem}
+.brand svg {width: 34px; height: 34px}
+.section {color: #62747b; font-size: .7rem; letter-spacing: .105rem; font-weight: 700; text-transform: uppercase;
+    border-top: 1px solid #e2e9eb; padding-top: 1rem; margin-top: .35rem}
+.heading {display:flex; align-items:center; flex-wrap:wrap; gap: .85rem; margin-bottom: .5rem}
+.heading h1 {padding:0; font-size:clamp(1.7rem, 2.6vw, 2.3rem); letter-spacing:-.045em; line-height:1.18}
+.tag {background:#def3eb; color:#076853; font-weight:650; font-size: .81rem; border-radius: 6px; padding: .25rem .6rem; overflow-wrap:anywhere}
+.stats {display:grid; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:.95rem; font-variant-numeric:tabular-nums}
+.stat {background:white; border-radius:14px; border:1px solid #dfe7e8; padding:1.2rem; min-width:0}
+.stat:first-child {background:#0b5148; border-color:#0b5148; color:white}
+.stat-label {display:flex; gap:.45rem; align-items:center; color:#52656d; font-size:.89rem; font-weight:550}
+.stat-label svg {width:18px; height:18px; color:#087964; flex:none}
+.stat:first-child .stat-label, .stat:first-child .sub {color:#d7eee8}
+.stat:first-child svg {color:#8fe4c8}
+.amount {font-size:clamp(1.25rem,2vw,2rem); font-weight:680; letter-spacing:-.04em; margin:.6rem 0 .25rem; overflow-wrap:anywhere; line-height:1.23}
+.amount small {font-size:.78rem; font-weight:500; letter-spacing:0}
+.sub {font-size:.82rem; color:#65787e; overflow-wrap:anywhere}
+.panel-title {font-weight:680; font-size:1.08rem; letter-spacing:-.02em}
+.panel-head, .pair {display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap}
+.pair {padding:.68rem 0; font-size:.88rem; color:#54666e; border-bottom:1px solid #eef1f2}
+.pair:last-child {border-bottom:0}
+.pair b {font-weight:620; color:#152f36; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.ladder {max-height:485px; overflow:auto; background:white; border:1px solid #dfe7e8; border-radius:12px; padding:1rem}
+.rung {display:flex; gap:1rem; align-items:center; font-variant-numeric:tabular-nums; padding:.55rem 0; font-size:.91rem}
+.rung span {font-size:.75rem; min-width:60px; color:#647780}
+.rung i {flex:1; border-top:2px solid #239f84}
+.sell .rung i {border-color:#df784d}
+.rung:first-child i {border-top:2px dashed #698088}
+@media(max-width: 1120px) {
+    .stats {grid-template-columns:repeat(2,1fr); gap:.65rem}
+    .stat {padding:.9rem}
+    .stat-label {font-size:.8rem}
+    .pair {gap:.3rem}
+}
+@media(max-width: 640px) {
+    .stat-label svg {display:none}
+    .stat {padding:.8rem}
+    [data-testid="stTabs"] [data-baseweb="tab-list"] {gap:1rem}
+    [data-testid="stTabs"] [data-baseweb="tab"] p {font-size:.85rem}
+    .st-key-chart, .st-key-breakdown {padding:.85rem}
+}
