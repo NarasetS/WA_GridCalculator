@@ -5,11 +5,15 @@ from html import escape
 from io import BytesIO
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFont
 
 from calculator import Allocation, Instrument
+
+try:
+    import plotly.graph_objects as go
+except ModuleNotFoundError:
+    go = None
 
 COLORS = {"Buy": "#09836c", "Sell": "#ce6039"}
 ICONS = (
@@ -154,6 +158,26 @@ def summary(results: list[Allocation], i: Instrument, currency: str, major: str)
 
 
 def chart(results: list[Allocation], digits: int):
+    if go is None:
+        series = {}
+        for allocation in results:
+            if not allocation.orders:
+                continue
+            side = allocation.grid.side
+            levels = [order.level for order in allocation.orders]
+            series[f"{side} entry"] = pd.Series(
+                [float(order.entry) for order in allocation.orders], index=levels
+            )
+            if len(levels) > 1:
+                series[f"{side} average"] = pd.Series(
+                    [float(allocation.average)] * len(levels), index=levels
+                )
+        if not series:
+            st.info("The chart will appear when a level falls inside the zone.")
+            return
+        st.line_chart(pd.DataFrame(series).sort_index(), height=302)
+        return
+
     fig = go.Figure()
     levels = set()
     for a in results:

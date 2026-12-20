@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from calculator import Grid, Instrument, calculate
@@ -29,6 +30,19 @@ def test_initial_view_and_combined_totals(app):
     assert len(app.dataframe[1].value) == 20
     app.radio(key="details_side").set_value("Sell").run()
     assert "82,247.00 USC" in html(app)
+
+
+def test_app_uses_native_chart_without_plotly(monkeypatch):
+    import views
+
+    rendered = []
+    monkeypatch.setattr(views, "go", None)
+    monkeypatch.setattr(st, "line_chart", lambda *args, **kwargs: rendered.append(args))
+    path = Path(__file__).resolve().parents[1] / "app.py"
+    instance = AppTest.from_file(str(path), default_timeout=20).run()
+
+    assert not instance.exception
+    assert rendered
 
 
 def test_unusable_tp_and_zero_cost_disclosures(app):
