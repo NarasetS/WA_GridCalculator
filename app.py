@@ -7,7 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 from calculator import FIXED, PRICE_BASED, SELL_EXAMPLE, Grid, Instrument, aligned, calculate
-from views import guide, inventory, overview, price_map, summary
+from views import guide, inventory, inventory_image, overview, price_map, summary
 
 st.set_page_config(page_title="Grid inventory planner", page_icon=":material/grid_view:", layout="wide")
 css = Path(__file__).with_name("styles.css").read_text(encoding="utf-8")
@@ -128,8 +128,10 @@ if errors:
     st.stop()
 
 frame = inventory(results)
+
 with export:
-    st.download_button("Export CSV", frame.to_csv(index=False), "grid_inventory.csv", "text/csv",
+    st.download_button("Export PNG", inventory_image(results, instrument, symbol, currency, major),
+                       "grid_inventory.png", "image/png",
                        icon=":material/download:", type="primary", disabled=frame.empty,
                        use_container_width=True, on_click="ignore")
 

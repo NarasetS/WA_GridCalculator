@@ -4,7 +4,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from calculator import Grid, Instrument, calculate
-from views import inventory
+from views import inventory, inventory_image
 
 
 @pytest.fixture
@@ -73,3 +73,9 @@ def test_empty_and_large_grids(app):
 def test_csv_preserves_entry_precision():
     data = inventory([calculate(Instrument(), Grid())]).to_csv(index=False)
     assert data.splitlines()[1].startswith("Buy,1,99.000,100.000,0.1,7900.")
+
+
+def test_inventory_png_is_valid():
+    png = inventory_image([calculate(Instrument(), Grid())], Instrument(), "USOILc", "USC", "USD")
+    assert png.startswith(b"\x89PNG")
+    assert len(png) > 1000

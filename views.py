@@ -2,10 +2,12 @@
 
 from decimal import Decimal as D
 from html import escape
+from io import BytesIO
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from PIL import Image, ImageDraw, ImageFont
 
 from calculator import Allocation, Instrument
 
@@ -25,12 +27,111 @@ def amount(n: D) -> str:
 
 
 def inventory(results: list[Allocation]) -> pd.DataFrame:
-    # Retain Decimal values through CSV export. Only the UI needs floats.
+    # Retain Decimal values through export. Only the UI needs floats.
     return pd.DataFrame(
         [(a.grid.side, o.level, o.entry, o.tp, o.lots, o.loss, o.margin)
          for a in results for o in a.orders],
         columns=["Side", "Level", "Entry", "Take profit", "Lots", "Loss", "Margin"],
     )
+
+
+def _font(size: int, bold: bool = False):
+    candidates = (
+        "C:/Windows/Fonts/segoeuib.ttf" if bold else "C:/Windows/Fonts/segoeui.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold
+        else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    )
+    for path in candidates:
+        try:
+            return ImageFont.truetype(path, size=size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def inventory_image(results: list[Allocation], i: Instrument, symbol: str,
+                    currency: str, major: str) -> bytes:
+    """Create a compact portrait PNG of the grid summary and active inventory."""
+    width = 1080
+    row_height = 78
+    header_height = 520
+    table_header_height = 72
+    footer_height = 100
+    height = header_height + table_header_height + row_height * sum(len(a.orders) for a in results) + footer_height
+
+    image = Image.new("RGB", (width, height), "#F6F8F9")
+    draw = ImageDraw.Draw(image)
+    title_font = _font(58, bold=True)
+    symbol_font = _font(36, bold=True)
+    heading_font = _font(30, bold=True)
+    table_heading_font = _font(26, bold=True)
+    body_font = _font(27)
+    small_font = _font(23)
+
+    draw.rounded_rectangle((48, 40, 1032, 190), radius=16, fill="#086858")
+    draw.text((86, 74), "GRID INVENTORY", fill="white", font=title_font)
+    draw.text((86, 145), symbol, fill="#BDE7D8", font=symbol_font)
+
+    capital = sum(a.capital for a in results)
+    loss = sum(a.loss for a in results)
+    margin = sum(a.margin for a in results)
+    total_lots = sum(a.total_lots for a in results)
+    stats = [
+        ("Required capital", f"{amount(capital)} {currency}"),
+        ("Liquidation loss", f"{amount(loss)} {currency}"),
+        ("Used margin", f"{amount(margin)} {currency}"),
+        ("Active orders", f"{sum(len(a.orders) for a in results)}  /  {total_lots:f} lots"),
+    ]
+    card_width = 478
+    for index, (label, value) in enumerate(stats):
+        row, column = divmod(index, 2)
+        left = 48 + column * 514
+        top = 220 + row * 128
+        right = left + card_width
+        bottom = top + 108
+        draw.rounded_rectangle((left, top, right, bottom), radius=12, fill="white",
+                               outline="#DCE7E8", width=2)
+        draw.text((left + 24, top + 18), label, fill="#586D76", font=small_font)
+        draw.text((left + 24, top + 52), value, fill="#162D34", font=heading_font)
+
+    detail_top = 478
+    detail = f"1 {major} = {amount(i.units)} {currency}  |  {i.mode}"
+    draw.text((48, detail_top), detail, fill="#586D76", font=small_font)
+
+    columns = [48, 150, 270, 450, 610, 735, 900]
+    headers = ["Side", "Level", "Entry", "Take profit", "Lots", "Loss", "Margin"]
+    table_top = header_height
+    draw.rectangle((48, table_top, 1032, table_top + table_header_height), fill="#DFEAEB")
+    for left, right, label in zip(columns, columns[1:] + [1032], headers):
+        draw.text((left + 12, table_top + 24), label, fill="#162D34", font=table_heading_font)
+
+    y = table_top + table_header_height
+    row_index = 0
+    for allocation in results:
+        for order in allocation.orders:
+            alternate = "white" if row_index % 2 == 0 else "#F0F5F5"
+            draw.rectangle((48, y, 1032, y + row_height), fill=alternate)
+            values = (
+                allocation.grid.side,
+                str(order.level),
+                f"{order.entry:.{i.digits}f}",
+                f"{order.tp:.{i.digits}f}",
+                f"{order.lots:f}",
+                amount(order.loss),
+                amount(order.margin),
+            )
+            for index, value in enumerate(values):
+                draw.text((columns[index] + 12, y + 24), value, fill="#162D34", font=body_font)
+            draw.line((48, y + row_height, 1032, y + row_height), fill="#DCE7E8", width=1)
+            y += row_height
+            row_index += 1
+
+    draw.text((48, height - 66), "Static scenario - verify prices and broker settings",
+              fill="#586D76", font=small_font)
+
+    output = BytesIO()
+    image.save(output, format="PNG", optimize=True)
+    return output.getvalue()
 
 
 def summary(results: list[Allocation], i: Instrument, currency: str, major: str):
